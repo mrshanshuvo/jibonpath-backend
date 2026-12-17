@@ -11,7 +11,7 @@
   <a href="https://github.com/mrshanshuvo/ambulance-dispatch-backend/actions/workflows/ci.yml">
     <img src="https://github.com/mrshanshuvo/ambulance-dispatch-backend/actions/workflows/ci.yml/badge.svg" alt="CI Pipeline" />
   </a>
-  <img src="https://img.shields.io/badge/Node.js-24.x-339933?style=flat-square&logo=node.js" />
+  <img src="https://img.shields.io/badge/Node.js-20.x-339933?style=flat-square&logo=node.js" />
   <img src="https://img.shields.io/badge/TypeScript-5.4-3178C6?style=flat-square&logo=typescript" />
   <img src="https://img.shields.io/badge/Prisma-7.10-2D3748?style=flat-square&logo=prisma" />
   <img src="https://img.shields.io/badge/PostgreSQL-Neon-336791?style=flat-square&logo=postgresql" />
@@ -58,7 +58,7 @@
 
 | Layer              | Technology                                      |
 | ------------------ | ----------------------------------------------- |
-| **Runtime**        | Node.js 24.x                                    |
+| **Runtime**        | Node.js 20.x (CI)                               |
 | **Framework**      | Express.js 4.x                                  |
 | **Language**       | TypeScript 5.4 (strict mode)                    |
 | **ORM**            | Prisma 7.10                                     |
@@ -197,9 +197,14 @@ Driver ──< Dispatch
 | ------- | ------------- | ------------ | ---------------------------------------------------------- |
 | `POST`  | `/`           | ADMIN        | Dispatch ambulance (atomic transaction)                    |
 | `GET`   | `/`           | ADMIN/DRIVER | List dispatches (`?status=&page=&limit=`; Driver sees own) |
-| `GET`   | `/my-active`  | DRIVER       | Get driver's current ongoing assigned dispatch             |
-| `GET`   | `/:id`        | ADMIN/DRIVER | Get dispatch + trip status timeline                        |
-| `PATCH` | `/:id/status` | DRIVER/ADMIN | Advance trip status                                        |
+| `GET`   | `/my-active`            | DRIVER       | Get driver's current ongoing assigned dispatch             |
+| `GET`   | `/by-request/:requestId`| PATIENT/ADMIN/DRIVER | Get dispatch by emergency request ID               |
+| `POST`  | `/:id/location`         | DRIVER       | Push live GPS telemetry coordinate update                  |
+| `GET`   | `/:id/telemetry/latest` | PATIENT/ADMIN/DRIVER | Get latest cached telemetry coordinate             |
+| `GET`   | `/telemetry/feed`       | ADMIN        | Admin SSE live fleet telemetry feed                        |
+| `GET`   | `/:id/telemetry/stream` | PATIENT/ADMIN/DRIVER | Trip SSE live telemetry coordinate stream          |
+| `GET`   | `/:id`                  | ADMIN/DRIVER | Get dispatch + trip status timeline                        |
+| `PATCH` | `/:id/status`           | DRIVER/ADMIN | Advance trip status                                        |
 
 ### Payments (`/api/v1/payments`)
 
@@ -217,6 +222,7 @@ Driver ──< Dispatch
 | `POST` | `/sslcommerz/fail`     | Public        | SSLCommerz fail return                                      |
 | `POST` | `/sslcommerz/cancel`   | Public        | SSLCommerz cancellation return                              |
 | `POST` | `/sslcommerz/ipn`      | Public        | SSLCommerz IPN background validation                        |
+| `POST` | `/cash-confirm`        | DRIVER/ADMIN  | Confirm cash-on-delivery trip payment                       |
 
 ### Admin (`/api/v1/admin`)
 
@@ -293,6 +299,7 @@ Server runs at `http://localhost:5000`.
 NODE_ENV=development
 PORT=5000
 CLIENT_URL=http://localhost:3000
+CORS_ORIGINS=http://localhost:3000
 DOCS_URL=https://github.com/mrshanshuvo/ambulance-dispatch-backend#readme
 
 # ─── Database (Neon PostgreSQL) ───────────────────────────────────────────────
@@ -319,8 +326,27 @@ CLOUDINARY_CLOUD_NAME=your-cloud-name
 CLOUDINARY_API_KEY=your-api-key
 CLOUDINARY_API_SECRET=your-api-secret
 
-# ─── Redis (optional — for future caching) ────────────────────────────────────
+# ─── Redis ────────────────────────────────────────────────────────────────────
 REDIS_URL=redis://default:password@host:port
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_USERNAME=default
+REDIS_PASSWORD=
+
+# ─── bKash Tokenized Checkout ─────────────────────────────────────────────────
+BKASH_BASE_URL=
+BKASH_APP_KEY=
+BKASH_APP_SECRET=
+BKASH_USERNAME=
+BKASH_PASSWORD=
+BKASH_CALLBACK_URL=
+
+# ─── SSLCommerz ───────────────────────────────────────────────────────────────
+SSLCOMMERZ_STORE_ID=
+SSLCOMMERZ_STORE_PASSWORD=
+SSLCOMMERZ_IS_LIVE=false
+SSLCOMMERZ_SESSION_URL=
+SSLCOMMERZ_VALIDATION_URL=
 ```
 
 ---
