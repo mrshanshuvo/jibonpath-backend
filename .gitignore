@@ -145,6 +145,4 @@ vite.config.ts.timestamp-*
 config.bat
 
 # Ignore all env files except examples
-.env
-.env.*
 !.env.example
